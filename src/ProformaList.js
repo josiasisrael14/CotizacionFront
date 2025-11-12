@@ -280,6 +280,9 @@ const customStyles = {
       },
       fontSize: '14px',
       color: '#334155',
+      whiteSpace: 'normal',      // Permite saltos de línea
+      wordWrap: 'break-word',    // Envuelve el texto automáticamente
+      padding: '8px',            // Más espacio para que se vea mejor
     },
   },
 };
@@ -398,12 +401,39 @@ export default function ProformaList({ proformas, onEdit, onDeleteSuccess }) {
       { content: `S/ ${item.total.toFixed(2)}`, styles: { halign: 'right', fontStyle: 'bold' } },
     ]);
 
+    // autoTable(doc, {
+    //   head: [itemTableHead],
+    //   body: itemTableBody,
+    //   startY: finalY + 15,
+    //   theme: 'striped',
+    //   headStyles: { fillColor: [30, 58, 138] },
+    // });
     autoTable(doc, {
       head: [itemTableHead],
       body: itemTableBody,
       startY: finalY + 15,
       theme: 'striped',
-      headStyles: { fillColor: [30, 58, 138] },
+      headStyles: {
+        fillColor: [30, 58, 138],
+        textColor: 255,
+        fontStyle: 'bold'
+      },
+
+      // --- ¡ESTE ES EL CAMBIO QUE SOLUCIONA EL PROBLEMA! ---
+      // Le damos instrucciones específicas sobre el ancho y la alineación de las columnas.
+      columnStyles: {
+        // Columna 0 ('Cant')
+        0: { halign: 'center', cellWidth: 15 },
+
+        // Columna 1 ('Descripción') - NO le ponemos ancho. 
+        // Dejamos que use todo el espacio restante.
+
+        // Columna 2 ('Costo Unitario')
+        2: { halign: 'right', cellWidth: 35 },
+
+        // Columna 3 ('Total')
+        3: { halign: 'right', cellWidth: 35 }
+      }
     });
 
     finalY = doc.lastAutoTable.finalY;

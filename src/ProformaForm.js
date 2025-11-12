@@ -1,8 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, Send } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+
 
 
 // --- FUNCIONES TRADUCTORAS (MAPERS) ---
@@ -27,8 +28,8 @@ const mapCotizacionToProforma = (cotizacionData, totalGeneral) => {
         pay: cotizacionData.pago,
         movil: cotizacionData.telefono,
         bank: cotizacionData.cuentaBancaria.banco,
-        cci:cotizacionData.cuentaBancaria.cci,
-        holder:cotizacionData.cuentaBancaria.titular,
+        cci: cotizacionData.cuentaBancaria.cci,
+        holder: cotizacionData.cuentaBancaria.titular,
         items: cotizacionData.items.map(item => ({
             cantidad: parseInt(item.cantidad) || 0,
             descripcion: item.descripcion || '',
@@ -38,11 +39,12 @@ const mapCotizacionToProforma = (cotizacionData, totalGeneral) => {
     };
 };
 
+
 // Traduce los datos que vienen de la API de .NET al formato del estado de React.
 const mapProformaToCotizacionState = (proformaFromApi) => {
     console.log('[MAPPER] Datos recibidos de la API:', proformaFromApi);
     console.log('[MAPPER] La propiedad "items" es:', proformaFromApi.items);
-     console.log('[MAPPER] La propiedad "company" es:', proformaFromApi.company);
+    console.log('[MAPPER] La propiedad "company" es:', proformaFromApi.company);
     return {
         empresa: { nombre: proformaFromApi.company, ruc: proformaFromApi.ruc, logo: proformaFromApi.logoUrl },
         numeroCotizacion: proformaFromApi.quoteNumber.toString(),
@@ -90,6 +92,7 @@ export default function ProformaForm({ proformaToEdit, onSave, onClose }) {
     const [logoUrl, setLogoUrl] = useState('');
     const [logoFile, setLogoFile] = useState(null);
     const [cotizacion, setCotizacion] = useState(initialState);
+    const textareaRefs = useRef({});
 
     useEffect(() => {
         if (proformaToEdit) {
@@ -104,6 +107,29 @@ export default function ProformaForm({ proformaToEdit, onSave, onClose }) {
             setLogoFile(null);
         }
     }, [proformaToEdit]);
+
+    useEffect(() => {
+        cotizacion.items.forEach(item => {
+            const textarea = textareaRefs.current[item.id];
+            if (textarea && item.descripcion) {
+                setTimeout(() => {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+                }, 0);
+            }
+        });
+    }, [cotizacion.items]);
+
+    const handleTextareaChange = (id, valor) => {
+        actualizarItem(id, 'descripcion', valor);
+
+        // Auto-expandir el textarea
+        const textarea = textareaRefs.current[id];
+        if (textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+        }
+    };
 
     const handleLogoUpload = (e) => {
         const file = e.target.files[0];
@@ -223,7 +249,21 @@ export default function ProformaForm({ proformaToEdit, onSave, onClose }) {
                                 {cotizacion.items.map((item) => (
                                     <tr key={item.id} className="hover:bg-gray-50">
                                         <td className="border border-gray-400 p-2"><input type="number" value={item.cantidad} onChange={(e) => actualizarItem(item.id, 'cantidad', e.target.value)} className="w-20 border border-gray-300 p-1 text-center" /></td>
-                                        <td className="border border-gray-400 p-2"><input type="text" placeholder="Descripción del servicio o producto" value={item.descripcion} onChange={(e) => actualizarItem(item.id, 'descripcion', e.target.value)} className="w-full border border-gray-300 p-1" /></td>
+                                        <td className="border border-gray-400 p-2">
+                                            <textarea
+                                                ref={(el) => textareaRefs.current[item.id] = el}
+                                                placeholder="Descripción del servicio o producto"
+                                                value={item.descripcion}
+                                                onChange={(e) => handleTextareaChange(item.id, e.target.value)}
+                                                className="w-full border border-gray-300 p-1 resize-none overflow-hidden font-sans"
+                                                style={{
+                                                    minHeight: '40px',
+                                                    maxHeight: '150px'
+                                                }}
+                                                rows="1"
+                                            />
+                                        </td>
+                                        {/* <td className="border border-gray-400 p-2"><input type="text" placeholder="Descripción del servicio o producto" value={item.descripcion} onChange={(e) => actualizarItem(item.id, 'descripcion', e.target.value)} className="w-full border border-gray-300 p-1" /></td> */}
                                         <td className="border border-gray-400 p-2"><input type="number" value={item.costo} onChange={(e) => actualizarItem(item.id, 'costo', e.target.value)} className="w-32 border border-gray-300 p-1 text-right" /></td>
                                         <td className="border border-gray-400 p-2 text-right font-semibold">{`S/ ${(item.total || 0).toFixed(2)}`}</td>
                                         <td className="border border-gray-400 p-2 text-center"><button onClick={() => eliminarItem(item.id)} className="text-red-600 hover:text-red-800"><Trash2 size={18} /></button></td>
