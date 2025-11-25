@@ -71,7 +71,7 @@ const mapProformaToCotizacionState = (proformaFromApi) => {
 };
 
 const initialState = {
-    empresa: { nombre: '', ruc: '', logo: '' },
+    empresa: { nombre: 'SISTEMPRO SAC', ruc: '20613432869', logo: '' },
     numeroCotizacion: '',
     sector: '',
     proyecto: '',
@@ -82,9 +82,9 @@ const initialState = {
     telefono: '',
     items: [{ id: 1, cantidad: '', descripcion: '', costo: '', total: '' }],
     moneda: 'Soles',
-    formaPago: '',
-    nota: '',
-    cuentaBancaria: { banco: '', numero: '', cci: '', titular: '' }
+    formaPago: 'Transferencia',
+    nota: 'El precio cotizado no incluye IGV.',
+    cuentaBancaria: { banco: 'BCP', numero: '315-7105964030', cci: '00231500710596403001', titular: 'SISTEMPRO SAC' }
 };
 
 // --- COMPONENTE DEL FORMULARIO ---
